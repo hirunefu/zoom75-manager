@@ -18,7 +18,7 @@
   let sent = $state<number | null>(null)
   let held: { x: number; y: number } | null = null
 
-  const seconds = $derived(frames.length * 35)
+  const seconds = $derived(frames.length * 50)
 
   onMount(() => {
     const off = listen<number>('transfer', (e) => sent !== null && (sent = e.payload))

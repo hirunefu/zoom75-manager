@@ -122,7 +122,7 @@ async fn expect(link: &mut impl Link, opcode: u16, step: &'static str, within: D
     Err(Error::Silent(step))
 }
 
-/// Shows a picture until another replaces it. About 35 seconds a frame.
+/// Shows a picture until another replaces it. About 50 seconds a frame.
 pub async fn upload(link: &mut impl Link, picture: Picture<'_>, mut progress: impl FnMut(usize, usize)) -> Result<(), Error> {
     let blob = picture.blob()?;
     let first = |f: &Frame| f.body.first().copied().unwrap_or_default();
