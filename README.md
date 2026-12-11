@@ -1,0 +1,48 @@
+# ZOOM75 Manager
+
+Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプリです。Rust（Tauri 2）と Svelte 5 で作っています。個人が作った非公式のアプリで、Meletrix とは関係ありません。
+
+![キー配列の画面](docs/keys.png)
+
+## できること
+
+- **配列**: 6レイヤーのキー割り当て。長押しと同時押しにも対応
+- **ライト**: 光り方、色、明るさ、速さの変更
+- **ディスプレイ**: CPU、GPU、ファン、通信速度、時計の表示
+- **マクロ**: 16個のマクロの編集とキー操作の録画
+- **保存**: 設定の保存と、書き込み前の自動バックアップ
+- **見た目**: 配色、キーの形、フォント、動きの調整と、CSSの直接編集
+
+![6種類の配色](docs/colorways.png)
+
+## 開発状況
+
+初版です。開発者の実機では読み取りだけを確認しています。キー、ライト、マクロの書き込みは、仮想のキーボードでのみ確認しています。
+
+対応機種は USB ID `1EA7:CED3`、ANSI 配列の ZOOM75 Wireless です。ファームウェアの書き換えは行いません。
+
+CPU温度を表示するには [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) の Remote Web Server が必要です。
+
+## ビルド
+
+Rust、Node.js、pnpm、Visual Studio の C++ ビルドツール、PowerShell 7 が必要です。
+
+```powershell
+pnpm install
+pnpm app
+```
+
+`target\release\zoom75-manager.exe` ができます。環境変数 `ZOOM75_SIM=1` を設定して起動すると、キーボードがなくても仮想のキーボードで動きます。
+
+テストは次のコマンドで実行します。
+
+```powershell
+pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
+```
+
+## 参考にした資料
+
+通信の仕様は、次のプロジェクトの資料と実機の観察をもとに実装しました。
+
+- [craigsblackie/zoom75-linux](https://github.com/craigsblackie/zoom75-linux)
+- [MHooijberg/Zoom75-Wireless-Firmware](https://github.com/MHooijberg/Zoom75-Wireless-Firmware)
