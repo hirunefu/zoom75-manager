@@ -15,4 +15,5 @@ sysinfo = { version = "0.40", default-features = false, features = ["system", "n
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["time", "sync"] }
 zoom75 = { path = "../crates/zoom75" }

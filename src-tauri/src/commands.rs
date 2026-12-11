@@ -1,13 +1,18 @@
 //! What the web side can ask for.
 use crate::{
-    device::{Device, explain},
+    device::{Device, explain, explain_screen},
     feed::{Feed, FeedConfig},
     store::{ProfileEntry, Snapshot, Store},
 };
 use serde::Deserialize;
-use tauri::{AppHandle, State};
+use tauri::{
+    AppHandle, Emitter, State,
+    ipc::{InvokeBody, Request},
+};
 use tauri_plugin_autostart::ManagerExt;
 use zoom75::{
+    ble::Screen,
+    dial::{self, Picture},
     macros::Macro,
     usb::{Error, Port},
     via::{self, COLS, Layer, ROWS, Rgb},
@@ -145,4 +150,43 @@ pub fn autostart(app: AppHandle) -> bool {
 pub fn set_autostart(app: AppHandle, on: bool) -> Reply<()> {
     let launch = app.autolaunch();
     if on { launch.enable() } else { launch.disable() }.map_err(|e| format!("自動起動を変えられません。（{e}）"))
+}
+
+/// One transfer at a time: the screen takes a single Bluetooth connection.
+pub struct Transfer(pub tokio::sync::Mutex<()>);
+
+const SENDING: &str = "いま別の画像を送っています。";
+
+/// The body is RGB565 frames, the `speed` header how fast they play.
+#[tauri::command]
+pub async fn send_picture(app: AppHandle, device: State<'_, Device>, transfer: State<'_, Transfer>, request: Request<'_>) -> Reply<()> {
+    let _one = transfer.0.try_lock().map_err(|_| SENDING)?;
+    let InvokeBody::Raw(pixels) = request.body() else { return Err("画像のデータがありません。".into()) };
+    let speed = request.headers().get("speed").and_then(|v| v.to_str().ok()?.parse().ok()).unwrap_or(5);
+    let progress = |sent: usize, total: usize| {
+        let _ = app.emit("transfer", sent as f64 / total as f64);
+    };
+    if device.simulated() {
+        for i in 1..=40 {
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            progress(i, 40);
+        }
+        return Ok(());
+    }
+    let mut screen = Screen::connect().await.map_err(explain_screen)?;
+    let sent = dial::upload(&mut screen, Picture { pixels, speed }, progress).await;
+    screen.close().await;
+    sent.map_err(explain_screen)
+}
+
+#[tauri::command]
+pub async fn restore_picture(device: State<'_, Device>, transfer: State<'_, Transfer>) -> Reply<()> {
+    let _one = transfer.0.try_lock().map_err(|_| SENDING)?;
+    if device.simulated() {
+        return Ok(());
+    }
+    let mut screen = Screen::connect().await.map_err(explain_screen)?;
+    let done = dial::restore(&mut screen).await;
+    screen.close().await;
+    done.map_err(explain_screen)
 }

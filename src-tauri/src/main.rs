@@ -79,6 +79,8 @@ fn main() {
             commands::set_ui_prefs,
             commands::autostart,
             commands::set_autostart,
+            commands::send_picture,
+            commands::restore_picture,
         ])
         .setup(|app| {
             let simulated = std::env::var_os("ZOOM75_SIM").is_some();
@@ -90,6 +92,7 @@ fn main() {
             app.manage(device::Device::new(simulated));
             app.manage(feed::Feed::new(store.settings().feed));
             app.manage(store);
+            app.manage(commands::Transfer(Default::default()));
             tray(app.handle())?;
             feed::spawn(app.handle().clone());
             if !std::env::args().any(|a| a == HIDDEN) {

@@ -8,8 +8,6 @@ description = "Protocol library for the Meletrix ZOOM75 Wireless keyboard and it
 hidapi = "2"
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
-
-[dev-dependencies]
 btleplug = "0.13"
 futures = "0.3"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }

@@ -1,12 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { api, type FeedConfig, type Source } from '../lib/api'
+  import Picture from './Picture.svelte'
   import { kb } from '../lib/state.svelte'
 
   let { capture = $bindable(false) }: { capture?: boolean } = $props()
 
   let config = $state<FeedConfig | null>(null)
   let autostart = $state(false)
+  let view = $state<'feed' | 'picture'>('feed')
 
   const SOURCES: { id: Source; name: string; unit: string }[] = [
     { id: 'off', name: '送らない', unit: '' },
@@ -42,7 +44,14 @@
   const fan = $derived(kb.readings?.gpuFan == null ? '取得できません' : `${kb.readings.gpuFan} rpm`)
 </script>
 
-{#if config}
+<div class="tabs row" role="group" aria-label="映すもの">
+  {#each [['feed', 'PCの情報'], ['picture', '画像とGIF']] as const as [id, title] (id)}
+    <button class="btn" class:on={view === id} onclick={() => (view = id)}>{title}</button>
+  {/each}
+</div>
+{#if view === 'picture'}
+  <div class="pad"><Picture /></div>
+{:else if config}
   <div class="screen">
     <div class="stack">
       <h2>PCの情報をディスプレイに映す</h2>
@@ -88,13 +97,21 @@
 {/if}
 
 <style>
+  .tabs {
+    padding: calc(12px * var(--d)) calc(26px * var(--d)) 0;
+  }
+  .pad {
+    height: calc(100% - 46px * var(--d));
+    display: grid;
+    padding: 18px calc(30px * var(--d)) 18px;
+  }
   .screen {
-    height: 100%;
+    height: calc(100% - 46px * var(--d));
     display: grid;
     grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1fr);
     gap: 8px 56px;
     align-content: start;
-    padding: calc(20px * var(--d)) calc(26px * var(--d));
+    padding: calc(10px * var(--d)) calc(26px * var(--d));
     overflow-y: auto;
   }
   .big {
@@ -114,7 +131,7 @@
   th,
   td {
     padding: calc(5px * var(--d)) 20px calc(5px * var(--d)) 0;
-    height: calc(42px * var(--d));
+    height: calc(38px * var(--d));
     border-bottom: 1px solid var(--line);
   }
   th {

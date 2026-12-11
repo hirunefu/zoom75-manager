@@ -30,6 +30,8 @@ export const api = {
   setFeed: (config: FeedConfig) => invoke<void>('set_feed', { config }),
   uiPrefs: () => invoke<unknown>('ui_prefs'),
   setUiPrefs: (prefs: unknown) => invoke<void>('set_ui_prefs', { prefs }),
+  sendPicture: (pixels: Uint8Array, speed: number) => invoke<void>('send_picture', pixels, { headers: { speed: `${speed}` } }),
+  restorePicture: () => invoke<void>('restore_picture'),
   autostart: () => invoke<boolean>('autostart'),
   setAutostart: (on: boolean) => invoke<void>('set_autostart', { on }),
 }
