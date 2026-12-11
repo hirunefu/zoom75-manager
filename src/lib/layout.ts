@@ -3,7 +3,7 @@ export type Key = { row: number; col: number; x: number; y: number; w: number; m
 type Part = { at: [row: number, col: number]; w?: number; gap?: number }
 
 const MODS = new Set(
-  '0,0 0,5 0,6 0,7 0,8 0,13 1,14 2,0 2,14 3,0 3,12 3,13 3,14 4,0 4,12 4,13 5,0 5,1 5,2 5,10 5,11 5,12 5,13 5,14'.split(' '),
+  '0,0 0,5 0,6 0,7 0,8 1,14 2,0 2,14 3,0 3,12 3,13 3,14 4,0 4,12 4,13 5,0 5,1 5,2 5,10 5,11 5,12 5,13 5,14'.split(' '),
 )
 
 const run = (y: number, parts: Part[]): Key[] => {
@@ -20,10 +20,11 @@ const cells = (row: number, from: number, to: number, gap = 0): Part[] =>
 
 export const WIDTH = 16
 export const HEIGHT = 6.25
-export const SCREEN = { x: 15, y: 0 }
+/** The 2U screen module: it takes the place of F13 and the knob. */
+export const SCREEN = { x: 14, y: 0, w: 2 }
 
 export const KEYS: Key[] = [
-  ...run(0, [...cells(0, 0, 0), ...cells(0, 1, 4, 0.25), ...cells(0, 5, 8, 0.25), ...cells(0, 9, 12, 0.25), ...cells(0, 13, 13, 0.25)]),
+  ...run(0, [...cells(0, 0, 0), ...cells(0, 1, 4, 0.25), ...cells(0, 5, 8, 0.25), ...cells(0, 9, 12, 0.25)]),
   ...run(1.25, [...cells(1, 0, 12), { at: [3, 13], w: 2 }, { at: [1, 14] }]),
   ...run(2.25, [{ at: [2, 0], w: 1.5 }, ...cells(2, 1, 12), { at: [2, 13], w: 1.5 }, { at: [2, 14] }]),
   ...run(3.25, [{ at: [3, 0], w: 1.75 }, ...cells(3, 1, 11), { at: [3, 12], w: 2.25 }, { at: [3, 14] }]),
@@ -37,9 +38,10 @@ export const KEYS: Key[] = [
   ]),
 ]
 
-/** The stock firmware wires the optional volume knob as three keys. */
-export const KNOB = [
-  { row: 0, col: 15, name: '左に回す' },
-  { row: 1, col: 15, name: '右に回す' },
-  { row: 4, col: 14, name: '押す' },
+/** F13 and the knob's three keys. The screen replaces them, but saved keyboards still carry them. */
+export const COVERED = [
+  { row: 0, col: 13 },
+  { row: 0, col: 15 },
+  { row: 1, col: 15 },
+  { row: 4, col: 14 },
 ]

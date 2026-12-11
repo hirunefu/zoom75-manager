@@ -101,7 +101,7 @@
           </span>
         </button>
       {/each}
-      <button class="key lcd" style="--x:{SCREEN.x};--y:{SCREEN.y};--w:1" aria-label="ディスプレイ" onclick={onscreen}>
+      <button class="key lcd" style="--x:{SCREEN.x};--y:{SCREEN.y};--w:{SCREEN.w}" aria-label="ディスプレイ" onclick={onscreen}>
         <span class="glass num">
           <b>{time}</b>
           <small>{kb.readings?.gpuTemp ?? '--'}° {kb.readings?.cpuLoad ?? '--'}%</small>

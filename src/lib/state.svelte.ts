@@ -1,7 +1,7 @@
 import { SvelteMap } from 'svelte/reactivity'
 import { api, type KeyChange, type Layer, type Macro, type Readings, type Rgb, type Snapshot } from './api'
 import { BOOT } from './keycodes'
-import { KEYS, KNOB } from './layout'
+import { KEYS, COVERED } from './layout'
 
 type Edit = { key: string; before: number | undefined; after: number | undefined }[]
 export type Spot = { row: number; col: number }
@@ -106,7 +106,7 @@ class Keyboard {
 
   /** Puts a saved keyboard's keys and macros in as edits, so nothing is written until the person says so. */
   stage(s: Snapshot) {
-    const places = [...KEYS, ...KNOB]
+    const places = [...KEYS, ...COVERED]
     const keys = s.layers.flatMap((layer, l) => places.map((p) => ({ key: keyOf(l, p.row, p.col), code: layer[p.row]![p.col]! })))
     this.#commit(keys.filter((k) => k.code !== BOOT))
     this.macros = structuredClone(s.macros)

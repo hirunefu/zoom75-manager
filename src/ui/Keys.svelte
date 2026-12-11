@@ -1,6 +1,6 @@
 <script lang="ts">
   import { combo, describe, GROUPS, inner, isBasic, layerTap, MOD_BITS, modTap, search, type Code } from '../lib/keycodes'
-  import { KEYS, KNOB } from '../lib/layout'
+  import { KEYS } from '../lib/layout'
   import { kb } from '../lib/state.svelte'
 
   let { capture = $bindable(false) }: { capture?: boolean } = $props()
@@ -63,14 +63,6 @@
       <h2>変えたいキーを選んでください</h2>
       <p>上のキーボードでキーをクリックし、右の一覧から新しい動作を選びます。書き込むまでキーボードは変わりません。</p>
     {/if}
-    <div class="stack tight knob">
-      <p>音量ノブを付けている場合</p>
-      <div class="row">
-        {#each KNOB as k (k.name)}
-          <button class="btn grow" class:on={spot?.row === k.row && spot.col === k.col} title={describe(kb.effective(k.row, k.col).code).name} onclick={() => (kb.selected = { row: k.row, col: k.col })}>{k.name}</button>
-        {/each}
-      </div>
-    </div>
   </div>
 
   <div class="stack list">
@@ -110,10 +102,6 @@
   .tight {
     gap: 6px;
   }
-  .knob {
-    margin-top: auto;
-  }
-  .knob .btn,
   .side .row .btn {
     padding-inline: 6px;
   }
