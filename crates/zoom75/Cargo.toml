@@ -5,9 +5,12 @@ edition = "2024"
 description = "Protocol library for the Meletrix ZOOM75 Wireless keyboard and its screen module"
 
 [dependencies]
+hidapi = "2"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
 btleplug = "0.13"
 futures = "0.3"
-hidapi = "2"
-thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
 uuid = "1"

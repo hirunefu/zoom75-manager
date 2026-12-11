@@ -1,5 +1,5 @@
 //! Finds out what the status byte in the keyboard's reply to a screen report means.
-use zoom75::{screen::*, usb::Channel};
+use zoom75::{screen::*, usb::{Channel, Port}};
 
 fn crc(r: &mut [u8; 32]) {
     r[6] = 0; r[7] = 0;

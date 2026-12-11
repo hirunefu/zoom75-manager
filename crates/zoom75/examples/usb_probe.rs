@@ -1,6 +1,6 @@
 //! Reads the keyboard, then shows test values on the screen. Writes no stored setting.
 use std::{thread::sleep, time::Duration};
-use zoom75::{screen::*, usb::Channel, via};
+use zoom75::{screen::*, usb::{Channel, Port}, via};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ch = Channel::open()?;

@@ -15,35 +15,17 @@ pub enum Error {
     Timeout(u8),
     #[error("the keyboard does not support command {0:#04x}")]
     Unsupported(u8),
+    #[error("macros can hold only ASCII text and must fit in the keyboard: {0}")]
+    BadMacro(String),
 }
 
-pub struct Channel(HidDevice);
-
-impl Channel {
-    pub fn open() -> Result<Self, Error> {
-        let api = HidApi::new()?;
-        let info = api
-            .device_list()
-            .find(|d| (d.vendor_id(), d.product_id()) == (VENDOR, PRODUCT) && (d.usage_page(), d.usage()) == (0xFF60, 0x61))
-            .ok_or(Error::NotConnected)?;
-        Ok(Self(info.open_device(&api)?))
-    }
-
-    /// Sends one packet. The leading zero is the HID report id.
-    pub fn send(&self, packet: &[u8; PACKET]) -> Result<(), Error> {
-        let mut out = [0u8; PACKET + 1];
-        out[1..].copy_from_slice(packet);
-        self.0.write(&out)?;
-        Ok(())
-    }
-
-    pub fn receive(&self, timeout_ms: i32) -> Result<Option<[u8; PACKET]>, Error> {
-        let mut buf = [0u8; PACKET];
-        Ok((self.0.read_timeout(&mut buf, timeout_ms)? > 0).then_some(buf))
-    }
+/// Something that exchanges 32-byte packets with a ZOOM75: the real keyboard or [`crate::sim::Sim`].
+pub trait Port: Send {
+    fn send(&self, packet: &[u8; PACKET]) -> Result<(), Error>;
+    fn receive(&self, timeout_ms: i32) -> Result<Option<[u8; PACKET]>, Error>;
 
     /// Sends a VIA command and returns its reply. A reply echoes the command and its first `echo` arguments.
-    pub fn request(&self, command: u8, args: &[u8], echo: usize) -> Result<[u8; PACKET], Error> {
+    fn request(&self, command: u8, args: &[u8], echo: usize) -> Result<[u8; PACKET], Error> {
         let mut packet = [0u8; PACKET];
         packet[0] = command;
         packet[1..=args.len()].copy_from_slice(args);
@@ -62,5 +44,32 @@ impl Channel {
             }
         }
         Err(Error::Timeout(command))
+    }
+}
+
+pub struct Channel(HidDevice);
+
+impl Channel {
+    pub fn open() -> Result<Self, Error> {
+        let api = HidApi::new()?;
+        let info = api
+            .device_list()
+            .find(|d| (d.vendor_id(), d.product_id()) == (VENDOR, PRODUCT) && (d.usage_page(), d.usage()) == (0xFF60, 0x61))
+            .ok_or(Error::NotConnected)?;
+        Ok(Self(info.open_device(&api)?))
+    }
+}
+
+impl Port for Channel {
+    fn send(&self, packet: &[u8; PACKET]) -> Result<(), Error> {
+        let mut out = [0u8; PACKET + 1];
+        out[1..].copy_from_slice(packet);
+        self.0.write(&out)?;
+        Ok(())
+    }
+
+    fn receive(&self, timeout_ms: i32) -> Result<Option<[u8; PACKET]>, Error> {
+        let mut buf = [0u8; PACKET];
+        Ok((self.0.read_timeout(&mut buf, timeout_ms)? > 0).then_some(buf))
     }
 }
