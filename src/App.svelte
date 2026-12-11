@@ -115,7 +115,12 @@
 
 <div class="app">
   <header data-tauri-drag-region>
-    <div class="brand" data-tauri-drag-region>ZOOM75</div>
+    <div class="left" data-tauri-drag-region>
+      <span class="brand" data-tauri-drag-region>ZOOM75</span>
+      <div role="status">
+        {#if kb.notice}<span class="notice" class:bad={kb.notice.bad}>{kb.notice.text}</span>{/if}
+      </div>
+    </div>
     <nav>
       {#each MODES as m (m.id)}
         <button aria-current={mode === m.id ? 'page' : undefined} onclick={() => go(m.id)}>{m.title}</button>
@@ -153,9 +158,6 @@
     <Panel bind:capture />
   </section>
 
-  {#if kb.notice}
-    <div class="notice" class:bad={kb.notice.bad} role="status">{kb.notice.text}</div>
-  {/if}
 </div>
 
 <style>
@@ -170,6 +172,12 @@
     align-items: center;
     height: 48px;
     padding-left: 22px;
+  }
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-right: 18px;
   }
   .brand {
     font: 700 15px var(--legend-font), sans-serif;
@@ -303,12 +311,9 @@
     min-height: 0;
   }
   .notice {
-    position: fixed;
-    top: 56px;
-    left: 50%;
-    translate: -50%;
-    padding: 8px 18px;
-    max-width: 80vw;
+    display: block;
+    padding: 4px 12px;
+    line-height: 1.35;
     border-radius: var(--ui-radius);
     background: var(--ink);
     color: var(--desk);

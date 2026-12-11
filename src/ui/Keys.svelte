@@ -34,7 +34,7 @@
         <h2>{describe(code).name}</h2>
         {#if was !== code}<p>いまのキーボードでは「{describe(was).name}」</p>{/if}
       </div>
-      <div class="row">
+      <div class="row wrap">
         <button class="btn grow" class:on={capture} onclick={(e) => ((capture = !capture), e.currentTarget.blur())}>{capture ? 'キーを押してください' : '押して割り当て'}</button>
         {#if kb.layer > 0}<button class="btn grow" onclick={() => assign(1)}>下のレイヤーと同じ</button>{/if}
         <button class="btn grow" onclick={() => assign(0)}>何もしない</button>
@@ -82,7 +82,7 @@
         {/each}
       </div>
       <span class="grow"></span>
-      <label class="switch"><input type="checkbox" bind:checked={advance} />続けて次のキーへ</label>
+      <label class="switch"><input type="checkbox" bind:checked={advance} />次のキーへ進む</label>
     </div>
     <div class="codes scroll">
       {#each codes as k (k.code)}
@@ -117,6 +117,12 @@
   .side .row .btn {
     padding-inline: 6px;
   }
+  .wrap {
+    flex-wrap: wrap;
+  }
+  .wrap .btn {
+    flex: 1 0 auto;
+  }
   .mini {
     width: 32px;
   }
@@ -125,13 +131,13 @@
     min-height: 0;
   }
   .find {
-    flex: 0 0 230px;
+    flex: 0 0 200px;
   }
   .tabs {
     gap: 0;
   }
   .tabs button {
-    padding: 4px 9px;
+    padding: 4px 7px;
     border-radius: var(--ui-radius);
     color: var(--muted);
     white-space: nowrap;

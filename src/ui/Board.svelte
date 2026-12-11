@@ -272,7 +272,7 @@
     box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.16);
     color: #fff;
     line-height: 1.2;
-    font-family: var(--ui-font);
+    font-family: 'Hanken Grotesk Variable', sans-serif;
   }
   .glass b {
     font-size: calc(var(--u) * 0.27);

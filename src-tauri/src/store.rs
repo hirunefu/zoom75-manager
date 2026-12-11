@@ -94,7 +94,7 @@ impl Store {
         for folder in ["profiles", "backups"] {
             for id in self.ids(folder)? {
                 let Ok(p) = read::<SavedProfile>(&self.file(folder, &id)?) else { continue };
-                let saved_at = chrono::NaiveDateTime::parse_from_str(&id, STAMP).map(|t| t.format("%Y/%m/%d %H:%M").to_string());
+                let saved_at = chrono::NaiveDateTime::parse_from_str(&id, STAMP).map(|t| t.format("%Y/%m/%d %H:%M:%S").to_string());
                 out.push(ProfileEntry { saved_at: saved_at.unwrap_or_else(|_| id.clone()), id, name: p.name, backup: folder == "backups" });
             }
         }
