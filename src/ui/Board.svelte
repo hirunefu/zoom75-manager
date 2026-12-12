@@ -267,7 +267,7 @@
     align-content: center;
     justify-items: center;
     height: 100%;
-    border-radius: var(--key-radius);
+    border-radius: calc(100% * 18 / 320) / calc(100% * 18 / 172);
     background: #07090b;
     box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.16);
     color: #fff;

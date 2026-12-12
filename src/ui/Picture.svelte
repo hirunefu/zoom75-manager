@@ -141,7 +141,8 @@
     height: 100%;
     max-height: 258px;
     aspect-ratio: 320 / 172;
-    border-radius: 14px;
+    /* The real screen's corners, 18 of its pixels. */
+    border-radius: calc(100% * 18 / 320) / calc(100% * 18 / 172);
     overflow: hidden;
     background: #07090b;
     box-shadow: 0 0 0 5px #15181b, 0 6px 18px oklch(0 0 0 / 0.25);
