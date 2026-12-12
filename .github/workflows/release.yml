@@ -1,0 +1,43 @@
+# Builds the version in src-tauri/Cargo.toml and leaves it as a draft release. Publishing the draft creates the tag.
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version
+        run: |
+          $version = ((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages | Where-Object name -eq zoom75-manager).version
+          if (gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName' | Where-Object { $_ -eq "v$version" }) { throw "v$version is already published" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test --workspace --locked
+      - run: pnpm tauri build --no-bundle -- --locked
+      - name: Pack
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target/release/zoom75-manager.exe 'out/ZOOM75 Manager.exe'
+          Copy-Item LICENSE out/LICENSE.txt
+          node scripts/licenses.mjs out/THIRD-PARTY-LICENSES.txt
+          Compress-Archive out/* "ZOOM75-Manager-$env:VERSION-windows-x64.zip"
+      - name: Draft the release
+        run: |
+          gh release view "v$env:VERSION" *> $null
+          if ($LASTEXITCODE -eq 0) { gh release delete "v$env:VERSION" --yes }
+          gh release create "v$env:VERSION" "ZOOM75-Manager-$env:VERSION-windows-x64.zip" --draft --target $env:GITHUB_SHA --title "ZOOM75 Manager $env:VERSION" --notes-file .github/release-notes.md

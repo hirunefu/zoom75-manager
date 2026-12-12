@@ -5098,7 +5098,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zoom75"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "btleplug",
  "futures",
@@ -5112,7 +5112,7 @@ dependencies = [
 
 [[package]]
 name = "zoom75-manager"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "nvml-wrapper",

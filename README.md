@@ -16,9 +16,13 @@ Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプ�
 
 ![6種類の配色](docs/colorways.png)
 
+## ダウンロード
+
+[Releases](https://github.com/hirunefu/zoom75-manager/releases) から zip をダウンロードして展開し、`ZOOM75 Manager.exe` を開きます。インストールは不要です。
+
 ## 開発状況
 
-初版です。開発者の実機（2Uディスプレイ付き）で、キーとライトの書き込み、画像とGIFの送信を確認しています。マクロの書き込みは、仮想のキーボードでのみ確認しています。
+開発者の実機（2Uディスプレイ付き）で、キーとライトの書き込み、画像とGIFの送信を確認しています。マクロの書き込みは、仮想のキーボードでのみ確認しています。
 
 対応機種は USB ID `1EA7:CED3`、ANSI 配列の ZOOM75 Wireless です。ファームウェアの書き換えは行いません。
 
@@ -40,6 +44,12 @@ pnpm app
 ```powershell
 pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
 ```
+
+## リリース
+
+1. `src-tauri/Cargo.toml` のバージョンと `.github/release-notes.md` を更新して push します。
+2. GitHub の Actions で「Release」を実行すると、ビルド済みの zip を付けた下書きができます。
+3. 下書きを確認して公開すると、バージョンのタグが付きます。
 
 ## 参考にした資料
 
