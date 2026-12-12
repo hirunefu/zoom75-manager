@@ -106,7 +106,7 @@
       <Slider label="拡大" min={1} max={4} step={0.01} unit="倍" value={zoom} reset={1} onchange={(v) => ((zoom = v), place(x, y))} />
       {#if frames.length > 1}<Slider label="再生の速さ" min={1} max={10} value={speed} reset={5} onchange={(v) => (speed = v)} />{/if}
       <p>
-        画像をドラッグして位置を決めます。{#if frames.length > 1}動く画像は{MAX_FRAMES}コマまでに間引きます（いま{frames.length}コマ）。{/if}Bluetoothで送るため、およそ{seconds < 60 ? `${seconds}秒` : `${Math.round(seconds / 60)}分`}かかります。
+        画像をドラッグして位置を決めます。右端の1ピクセルは実機では見えないため、プレビューでも隠しています。{#if frames.length > 1}動く画像は{MAX_FRAMES}コマまでに間引きます（いま{frames.length}コマ）。{/if}Bluetoothで送るため、およそ{seconds < 60 ? `${seconds}秒` : `${Math.round(seconds / 60)}分`}かかります。
       </p>
       {#if sent === null}
         <div class="row">
@@ -161,6 +161,14 @@
     width: 100%;
     height: 100%;
     display: block;
+  }
+  /* On the real screen the last column cannot be seen. */
+  .stage.ready::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: calc(100% / 320);
+    background: #15181b;
   }
   .stage button {
     position: absolute;
