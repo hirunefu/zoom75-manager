@@ -58,8 +58,13 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 fn main() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
+    let simulated = std::env::var_os("ZOOM75_SIM").is_some();
+    let mut builder = tauri::Builder::default();
+    // A simulated keyboard may run beside the real app.
+    if !simulated {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)));
+    }
+    builder
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec![HIDDEN])))
         .invoke_handler(tauri::generate_handler![
             commands::ping,
@@ -82,8 +87,7 @@ fn main() {
             commands::send_picture,
             commands::restore_picture,
         ])
-        .setup(|app| {
-            let simulated = std::env::var_os("ZOOM75_SIM").is_some();
+        .setup(move |app| {
             let mut dir = app.path().app_data_dir()?;
             if simulated {
                 dir.push("sim");

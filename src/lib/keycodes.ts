@@ -1,8 +1,8 @@
-/** QMK keycodes of VIA protocol 11. `cap` is what a keycap shows, `name` what search and tooltips use. */
-export type Code = { code: number; cap: string; name: string; dom?: string }
-export type Group = { id: string; title: string; codes: Code[] }
+/** QMK keycodes of VIA protocol 11. `cap` is what a keycap shows, `name` what tooltips use. Search looks in both and in `find`. */
+export type Code = { code: number; cap: string; name: string; dom?: string; find?: string }
+export type Group = { id: string; title: string; codes: Code[]; note?: string }
 
-const c = (code: number, cap: string, name = cap, dom?: string): Code => ({ code, cap, name, dom })
+const c = (code: number, cap: string, name = cap, dom?: string, find?: string): Code => ({ code, cap, name, dom, find })
 
 const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((l, i) => c(4 + i, l, l, `Key${l}`))
 const digits = [...'1234567890'].map((d, i) => c(0x1e + i, d, d, `Digit${d}`))
@@ -32,9 +32,12 @@ const system = [
   c(0x46, 'PrtSc', 'スクリーンショット Print Screen', 'PrintScreen'), c(0x47, 'ScrLk', 'スクロールロック', 'ScrollLock'), c(0x48, 'Pause', 'ポーズ', 'Pause'),
   c(0xa5, 'Power', '電源'), c(0xa6, 'Sleep', 'スリープ'), c(0xa7, 'Wake', '復帰'),
 ]
+/** Alt+`, which switches the Japanese input method on both US and Japanese layouts. */
+export const IME_TOGGLE = 0x0435
+/** Windows takes the first three on any layout. The rest only reach programs when it treats the keyboard as Japanese. */
 const japanese = [
-  c(0x8a, '変換', '変換', 'Convert'), c(0x8b, '無変換', '無変換', 'NonConvert'), c(0x88, 'かな', 'カタカナひらがな', 'KanaMode'),
-  c(0x90, 'IME入', 'かな LANG1', 'Lang1'), c(0x91, 'IME切', '英数 LANG2', 'Lang2'), c(0x87, 'ろ', 'ろ', 'IntlRo'), c(0x89, '¥', '円記号', 'IntlYen'),
+  c(0x90, 'IME入', '日本語入力オン', 'Lang1', 'かな lang1 ime on'), c(0x91, 'IME切', '日本語入力オフ', 'Lang2', '英数 lang2 ime off'), c(IME_TOGGLE, '半/全', '日本語入力の切り替え', undefined, '半角/全角 alt+` ime'),
+  c(0x8a, '変換', '変換', 'Convert'), c(0x8b, '無変換', '無変換', 'NonConvert'), c(0x88, 'かな', 'カタカナひらがな', 'KanaMode'), c(0x87, 'ろ', 'ろ', 'IntlRo'), c(0x89, '¥', '円記号', 'IntlYen'),
 ]
 const media = [
   c(0xa8, 'Mute', '消音 ミュート'), c(0xaa, 'Vol −', '音量を下げる'), c(0xa9, 'Vol +', '音量を上げる'), c(0xae, 'Play', '再生 一時停止'),
@@ -75,7 +78,13 @@ export const BOOT = 0x7c00
 
 export const GROUPS: Group[] = [
   { id: 'basic', title: '文字', codes: [...letters, ...digits, ...symbols] },
-  { id: 'edit', title: '編集と移動', codes: [...editing, ...navigation, ...modifiers, ...system, ...japanese] },
+  { id: 'edit', title: '編集と移動', codes: [...editing, ...navigation, ...modifiers, ...system] },
+  {
+    id: 'ja',
+    title: '日本語',
+    codes: japanese,
+    note: 'IME入、IME切、半/全は、英語配列のWindowsでも使えます。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。',
+  },
   { id: 'f', title: 'Fキー', codes: [...fkeys, ...fkeys2] },
   { id: 'media', title: 'メディア', codes: [...media, ...apps] },
   {
@@ -128,7 +137,7 @@ export function search(query: string): Code[] {
     const cap = k.cap.toLowerCase()
     if (cap === q) return 0
     if (cap.startsWith(q)) return 1
-    return `${cap} ${k.name.toLowerCase()}`.includes(q) ? 2 : 3
+    return `${cap} ${k.name.toLowerCase()} ${k.find ?? ''}`.includes(q) ? 2 : 3
   }
   return offered.filter((k) => rank(k) < 3).sort((a, b) => rank(a) - rank(b))
 }

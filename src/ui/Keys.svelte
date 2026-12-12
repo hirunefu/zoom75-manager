@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { combo, describe, GROUPS, inner, isBasic, layerTap, MOD_BITS, modTap, search, type Code } from '../lib/keycodes'
+  import { combo, describe, GROUPS, IME_TOGGLE, inner, isBasic, layerTap, MOD_BITS, modTap, search, type Code } from '../lib/keycodes'
   import { KEYS } from '../lib/layout'
   import { kb } from '../lib/state.svelte'
 
@@ -14,6 +14,8 @@
   const code = $derived(spot ? kb.code(spot.row, spot.col) : 0)
   const base = $derived(inner(code))
   const codes = $derived<Code[]>(query.trim() ? search(query) : GROUPS.find((g) => g.id === group)!.codes)
+
+  const note = $derived(query.trim() ? undefined : GROUPS.find((g) => g.id === group)!.note)
 
   function assign(value: number) {
     const at = spot
@@ -39,7 +41,7 @@
         {#if kb.layer > 0}<button class="btn grow" onclick={() => assign(1)}>下のレイヤーと同じ</button>{/if}
         <button class="btn grow" onclick={() => assign(0)}>何もしない</button>
       </div>
-      {#if isBasic(base) && base < 0xe0}
+      {#if isBasic(base) && base < 0xe0 && code !== IME_TOGGLE}
         <div class="stack tight">
           <p>修飾キーと組み合わせる</p>
           <div class="row">
@@ -67,7 +69,7 @@
 
   <div class="stack list">
     <div class="row">
-      <input class="field find" type="search" placeholder="検索（例: 音量、F13）" bind:value={query} onkeydown={(e) => e.key === 'Enter' && codes[0] && assign(codes[0].code)} />
+      <input class="field find" type="search" placeholder="検索（例: 音量）" bind:value={query} onkeydown={(e) => e.key === 'Enter' && codes[0] && assign(codes[0].code)} />
       <div class="row tabs" class:dim={query.trim()}>
         {#each GROUPS as g (g.id)}
           <button aria-pressed={group === g.id} onclick={() => ((group = g.id), (query = ''))}>{g.title}</button>
@@ -80,11 +82,12 @@
       {#each codes as k (k.code)}
         <button class="code" class:on={spot && k.code === code} disabled={!spot} title={k.name} onclick={() => assign(k.code)}>
           <b>{k.cap || 'なし'}</b>
-          {#if k.cap !== k.name && (query.trim() || ['layer', 'device', 'media', 'macro', 'mouse'].includes(group))}<small>{k.name}</small>{/if}
+          {#if k.cap !== k.name && (query.trim() || ['ja', 'layer', 'device', 'media', 'macro', 'mouse'].includes(group))}<small>{k.name}</small>{/if}
         </button>
       {:else}
         <p>「{query}」に合うキーはありません。</p>
       {/each}
+      {#if note}<p class="note">{note}</p>{/if}
     </div>
   </div>
 </div>
@@ -118,8 +121,11 @@
     padding: calc(14px * var(--d)) calc(22px * var(--d)) 0;
     min-height: 0;
   }
+  .list > .row {
+    flex-wrap: wrap;
+  }
   .find {
-    flex: 0 0 200px;
+    flex: 0 0 140px;
   }
   .tabs {
     gap: 0;
@@ -150,6 +156,10 @@
     gap: 6px;
     padding: 3px 3px 16px;
     margin: 0 -3px;
+  }
+  .note {
+    flex-basis: 100%;
+    margin-top: 6px;
   }
   .code {
     min-width: 46px;
