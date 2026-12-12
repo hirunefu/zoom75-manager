@@ -17,7 +17,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の正式�
 
 ## 対応環境
 
-- 64ビット版の Windows 11、または WebView2 の入った Windows 10（動作確認は Windows 11 のみ）
+- 64ビット版の Windows 11 または Windows 10（動作確認は Windows 11 のみ）
 - USB接続の ZOOM75 Wireless（USB ID `1EA7:CED3`、ANSI 配列）
 - 画像とGIFの送信には、PCのBluetoothと2Uディスプレイが必要です
 

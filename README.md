@@ -1,6 +1,6 @@
 # ZOOM75 Manager
 
-Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプリです。Rust（Tauri 2）と Svelte 5 で作っています。個人が作った非公式のアプリで、Meletrix とは関係ありません。
+Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプリです。Rust と [GPUI](https://www.gpui.rs) で作っています。個人が作った非公式のアプリで、Meletrix とは関係ありません。
 
 ![キー配列の画面](docs/keys.png)
 
@@ -12,7 +12,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプ�
 - **画像とGIF**: 好きな画像をディスプレイに表示（Bluetoothで送信）
 - **マクロ**: 16個のマクロの編集とキー操作の録画
 - **保存**: 設定の保存と、書き込み前の自動バックアップ
-- **見た目**: 配色、キーの形、フォント、動きの調整と、CSSの直接編集
+- **見た目**: 配色、キーの形、フォント、動きの調整
 
 ![6種類の配色](docs/colorways.png)
 
@@ -30,11 +30,10 @@ CPU温度を表示するには [LibreHardwareMonitor](https://github.com/LibreHa
 
 ## ビルド
 
-Rust、Node.js、pnpm、Visual Studio の C++ ビルドツール、PowerShell 7 が必要です。
+Rust、Visual Studio の C++ ビルドツールと Windows SDK、PowerShell 7 が必要です。
 
 ```powershell
-pnpm install
-pnpm app
+pwsh -NoProfile -File scripts/dev.ps1 cargo build --release
 ```
 
 `target\release\zoom75-manager.exe` ができます。環境変数 `ZOOM75_SIM=1` を設定して起動すると、キーボードがなくても仮想のキーボードで動きます。
@@ -47,7 +46,7 @@ pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
 
 ## リリース
 
-1. `src-tauri/Cargo.toml` のバージョンと `.github/release-notes.md` を更新して push します。
+1. `app/Cargo.toml` のバージョンと `.github/release-notes.md` を更新して push します。
 2. GitHub の Actions で「Release」を実行すると、ビルド済みの zip を付けた下書きができます。
 3. 下書きを確認して公開すると、バージョンのタグが付きます。
 
@@ -61,3 +60,8 @@ pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
 ## ライセンス
 
 [MIT](LICENSE)
+
+アプリに含めているフォントは MIT ではなく、SIL Open Font License 1.1 で提供されています。
+
+- [Gen Interface JP](https://github.com/yamatoiizuka/gen-interface-jp)（[ライセンス](app/assets/fonts/GenInterfaceJP-LICENSE.txt)）。収録する文字をラテン文字と JIS X 0208 に絞っています
+- [Martian Mono](https://github.com/evilmartians/mono)（[ライセンス](app/assets/fonts/MartianMono-LICENSE.txt)）
