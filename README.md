@@ -18,7 +18,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用のデスクトップアプ�
 
 ## 開発状況
 
-初版です。開発者の実機（2Uディスプレイ付き）では、設定の読み取りと静止画の送信を確認しています。キー、ライト、マクロの書き込みとGIFの送信は、仮想のキーボードでのみ確認しています。
+初版です。開発者の実機（2Uディスプレイ付き）で、キーとライトの書き込み、画像とGIFの送信を確認しています。マクロの書き込みは、仮想のキーボードでのみ確認しています。
 
 対応機種は USB ID `1EA7:CED3`、ANSI 配列の ZOOM75 Wireless です。ファームウェアの書き換えは行いません。
 
@@ -47,3 +47,7 @@ pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
 
 - [craigsblackie/zoom75-linux](https://github.com/craigsblackie/zoom75-linux)
 - [MHooijberg/Zoom75-Wireless-Firmware](https://github.com/MHooijberg/Zoom75-Wireless-Firmware)
+
+## ライセンス
+
+[MIT](LICENSE)

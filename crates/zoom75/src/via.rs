@@ -55,9 +55,18 @@ pub fn write_key(ch: &dyn Port, layer: u8, row: u8, col: u8, code: u16) -> Resul
 }
 
 /// Changes the lighting at once. The keyboard forgets it on power-off unless [`save_rgb`] follows.
+///
+/// The keyboard ignores brightness and color while the lighting is off, so it is switched on first and off last.
 pub fn write_rgb(ch: &dyn Port, v: Rgb) -> Result<(), Error> {
-    for (id, data) in [(1, &[v.brightness][..]), (2, &[v.effect]), (3, &[v.speed]), (4, &[v.hue, v.saturation])] {
-        ch.request(0x07, &[&[RGB_MATRIX, id], data].concat(), 2)?;
+    let set = |id: u8, data: &[u8]| ch.request(0x07, &[&[RGB_MATRIX, id], data].concat(), 2).map(drop);
+    if v.effect != 0 {
+        set(2, &[v.effect])?;
+    }
+    set(1, &[v.brightness])?;
+    set(3, &[v.speed])?;
+    set(4, &[v.hue, v.saturation])?;
+    if v.effect == 0 {
+        set(2, &[0])?;
     }
     Ok(())
 }
@@ -96,7 +105,12 @@ pub fn write_macros(ch: &dyn Port, list: &[Macro]) -> Result<(), Error> {
 pub fn read_rgb(ch: &dyn Port) -> Result<Rgb, Error> {
     let get = |id| ch.request(0x08, &[RGB_MATRIX, id], 2);
     let color = get(4)?;
-    Ok(Rgb { brightness: get(1)?[3], effect: get(2)?[3], speed: get(3)?[3], hue: color[3], saturation: color[4] })
+    // The keyboard reports one less than it was given, which would dim it a step on every round trip.
+    let brightness = match get(1)?[3] {
+        0 => 0,
+        b => b.saturating_add(1),
+    };
+    Ok(Rgb { brightness, effect: get(2)?[3], speed: get(3)?[3], hue: color[3], saturation: color[4] })
 }
 
 #[cfg(test)]
@@ -119,6 +133,9 @@ mod tests {
         let v = Rgb { brightness: 90, effect: 13, speed: 40, hue: 170, saturation: 200 };
         write_rgb(&sim, v).unwrap();
         assert_eq!(read_rgb(&sim).unwrap(), v);
+        let off = Rgb { brightness: 30, effect: 0, ..v };
+        write_rgb(&sim, off).unwrap();
+        assert_eq!(read_rgb(&sim).unwrap(), off);
     }
 
     #[test]

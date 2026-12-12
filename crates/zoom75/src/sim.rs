@@ -41,7 +41,12 @@ impl Port for Sim {
                 let i = ((p[1] as usize * ROWS + p[2] as usize) * COLS + p[3] as usize) * 2;
                 m.keys[i..i + 2].copy_from_slice(&p[4..6]);
             }
-            0x07 => m.rgb[p[2] as usize].copy_from_slice(&p[3..5]),
+            0x07 => match p[2] {
+                // As measured on the keyboard: off ignores these two, and brightness loses a step.
+                1 | 4 if m.rgb[2][0] == 0 => {}
+                1 => m.rgb[1][0] = p[3].saturating_sub(1),
+                id => m.rgb[id as usize].copy_from_slice(&p[3..5]),
+            },
             0x08 => r[3..5].copy_from_slice(&m.rgb[p[2] as usize]),
             0x09 | 0x1C => {}
             0x0C => r[1] = MACRO_COUNT,
