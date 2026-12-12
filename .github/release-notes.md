@@ -1,4 +1,4 @@
-Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の正式版です。個人が作った非公式のアプリで、Meletrix とは関係ありません。
+Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の公開版です。個人が作った非公式のアプリで、Meletrix とは関係ありません。
 
 ## できること
 
@@ -10,7 +10,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の正式�
 
 ## 使い方
 
-1. 下の `ZOOM75-Manager-1.0.0-windows-x64.zip` をダウンロードして展開します。
+1. 下の `ZOOM75-Manager-0.1.0-windows-x64.zip` をダウンロードして展開します。
 2. `ZOOM75 Manager.exe` を開きます。インストールは不要です。
 
 署名のないアプリなので、初回に「WindowsによってPCが保護されました」と表示されることがあります。
@@ -22,5 +22,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の正式�
 - 画像とGIFの送信には、PCのBluetoothと2Uディスプレイが必要です
 
 ## 確認できていないこと
+
+この版は画面の仕組みを作り替えた直後のもので、仮想のキーボードでのみ動作を確かめています。作り替える前の版では、実機でキーとライトの書き込み、画像とGIFの送信を確認しました。
 
 マクロの書き込みと、ライトを電源を切っても残るように保存する操作は、実機ではまだ試していません。CPU温度の表示には [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) が必要で、こちらも未確認です。

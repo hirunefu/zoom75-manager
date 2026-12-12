@@ -230,7 +230,7 @@ impl Tokens {
     pub fn paste(&mut self, text: &str) -> bool {
         let Ok(serde_json::Value::Object(new)) = serde_json::from_str(text) else { return false };
         let Ok(serde_json::Value::Object(mut all)) = serde_json::to_value(&*self) else { return false };
-        // Themes from version 1.0.0 carry a "css" value, which this version has no use for.
+        // Themes from the Tauri app carry a "css" value, which this version has no use for.
         if new.is_empty() || new.keys().any(|k| k != "css" && !all.contains_key(k)) {
             return false;
         }
@@ -368,7 +368,7 @@ mod tests {
     }
 
     #[test]
-    fn a_theme_saved_by_version_1_0_0_loads_with_the_new_font() {
+    fn a_theme_saved_by_the_tauri_app_loads_with_the_new_font() {
         let old = serde_json::json!({"name": "Matcha", "mine": [{"name": "私の", "tokens": {"gap": 5}}],
             "tokens": {"css": "", "gap": 4.5, "mod": [0.1, 0.2, 3], "legendFont": "Hanken Grotesk Variable", "uiFont": "Bahnschrift"}});
         let theme = Theme::load(old);

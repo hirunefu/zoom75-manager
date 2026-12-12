@@ -6878,7 +6878,7 @@ dependencies = [
 
 [[package]]
 name = "zoom75"
-version = "1.0.0"
+version = "0.1.0"
 dependencies = [
  "btleplug",
  "futures",
@@ -6892,7 +6892,7 @@ dependencies = [
 
 [[package]]
 name = "zoom75-manager"
-version = "1.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
