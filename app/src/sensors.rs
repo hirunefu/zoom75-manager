@@ -1,5 +1,5 @@
 //! Values this PC can show on the keyboard's screen.
-use nvml_wrapper::{Nvml, enum_wrappers::device::TemperatureSensor};
+use crate::gpu::Gpu;
 use std::{
     io::{Read, Write},
     net::TcpStream,
@@ -22,7 +22,7 @@ pub struct Readings {
 pub struct Sensors {
     system: Option<System>,
     networks: Option<Networks>,
-    nvml: Option<Nvml>,
+    gpu: Option<Gpu>,
     sampled: Instant,
     next_cpu_temp_try: Instant,
 }
@@ -32,7 +32,7 @@ impl Sensors {
         Self {
             system: System::new().ok(),
             networks: Networks::new_with_refreshed_list().ok(),
-            nvml: Nvml::init().ok(),
+            gpu: Gpu::find(),
             sampled: Instant::now(),
             next_cpu_temp_try: Instant::now(),
         }
@@ -54,10 +54,9 @@ impl Sensors {
             let bytes: u64 = n.values().map(|n| n.received() + n.transmitted()).sum();
             r.net = Some((bytes as f64 * 8.0 / seconds / 10_000.0) as u32);
         }
-        if let Some(gpu) = self.nvml.as_ref().and_then(|n| n.device_by_index(0).ok()) {
-            r.gpu_temp = gpu.temperature(TemperatureSensor::Gpu).ok().map(|t| t as u8);
-            r.gpu_load = gpu.utilization_rates().ok().map(|u| u.gpu as u8);
-            r.gpu_fan = gpu.fan_speed_rpm(0).ok().map(|v| v as u16);
+        if let Some(gpu) = &mut self.gpu {
+            (r.gpu_temp, r.gpu_fan) = gpu.sensors().unzip();
+            r.gpu_load = gpu.load();
         }
         r
     }

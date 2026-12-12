@@ -3,6 +3,7 @@ mod core;
 mod device;
 mod effects;
 mod feed;
+mod gpu;
 mod keyboard;
 mod keycodes;
 mod layout;
