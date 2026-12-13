@@ -119,7 +119,7 @@ pub static GROUPS: LazyLock<Vec<Group>> = LazyLock::new(|| {
         group("文字", false, [plain(4, 'A'..='Z'), plain(0x1E, "1234567890".chars()), rows(&[SYMBOLS])].concat()),
         group("編集と移動", false, rows(&[EDITING, NAVIGATION, MODIFIERS, SYSTEM])),
         Group {
-            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
+            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。半/全はAltを使うので、Chromeなどでメニューが選ばれることがあります。そのときはIME入とIME切を使ってください。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
             ..group("日本語", true, rows(&[JAPANESE]))
         },
         group("Fキー", false, [plain(0x3A, (1..=12).map(|n| format!("F{n}"))), plain(0x68, (13..=24).map(|n| format!("F{n}")))].concat()),
