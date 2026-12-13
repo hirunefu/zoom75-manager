@@ -1,4 +1,9 @@
-Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の公開版です。個人が作った非公式のアプリで、Meletrix とは関係ありません。
+Meletrix ZOOM75 Wireless を管理する Windows 用アプリです。個人が作った非公式のアプリで、Meletrix とは関係ありません。
+
+## 0.1.0 からの変更
+
+- メモリの使用量を減らしました。ウィンドウを開いた状態で約56MBから約36MB、トレイで起動した状態で約23MBから約2.5MBです（開発者のPCで計測）
+- GPUの温度、使用率、ファンの回転数を、NVIDIAの部品ではなく Windows の機能で読むようにしました
 
 ## できること
 
@@ -10,7 +15,7 @@ Meletrix ZOOM75 Wireless を管理する Windows 用アプリの最初の公開�
 
 ## 使い方
 
-1. 下の `ZOOM75-Manager-0.1.0-windows-x64.zip` をダウンロードして展開します。
+1. 下の `ZOOM75-Manager-0.1.1-windows-x64.zip` をダウンロードして展開します。
 2. `ZOOM75 Manager.exe` を開きます。インストールは不要です。
 
 署名のないアプリなので、初回に「WindowsによってPCが保護されました」と表示されることがあります。
