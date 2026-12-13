@@ -2,7 +2,7 @@
 use crate::{
     core::{BOOTLOADER, Core, KeyChange, Reply},
     effects::Hit,
-    keycodes::TRANSPARENT,
+    keycodes::{IME_TOGGLE, TRANSPARENT, add_ime_macro, from_keyboard, to_keyboard},
     layout::{COVERED, KEYS, Key, Spot},
     sensors::Readings,
     store::Snapshot,
@@ -174,8 +174,7 @@ impl Keyboard {
         self.rgb = Some(s.rgb);
         self.saved_rgb = Some(s.rgb);
         self.layers = s.layers;
-        let layers = &self.layers;
-        self.edits.retain(|(l, r, c), code| on_keyboard(layers, *l, *r, *c) != Some(*code));
+        self.drop_written();
         self.link = Link::Online;
     }
 
@@ -240,7 +239,7 @@ impl Keyboard {
 
     /// What is on the keyboard now, without the edits.
     pub fn original(&self, layer: u8, spot: Spot) -> u16 {
-        on_keyboard(&self.layers, layer, spot.row, spot.col).unwrap_or(0)
+        self.on_keyboard(layer, spot.row, spot.col).unwrap_or(0)
     }
 
     pub fn code(&self, layer: u8, spot: Spot) -> u16 {
@@ -328,9 +327,10 @@ impl Keyboard {
     /// Puts a saved keyboard's keys and macros in as edits, so nothing is written until the person says so.
     pub fn stage(&mut self, s: Snapshot, cx: &mut Context<Self>) {
         let spots: Vec<Spot> = KEYS.iter().map(|k| k.spot).chain(COVERED).collect();
+        let macros = &s.macros;
         let keys: Vec<_> = (0u8..)
             .zip(&s.layers)
-            .flat_map(|(l, layer)| spots.iter().map(move |s| ((l, *s), layer[s.row as usize][s.col as usize])))
+            .flat_map(|(l, layer)| spots.iter().map(move |s| ((l, *s), from_keyboard(layer[s.row as usize][s.col as usize], macros))))
             .filter(|(_, code)| *code != BOOTLOADER)
             .collect();
         self.commit(keys, cx);
@@ -374,26 +374,34 @@ impl Keyboard {
         if self.busy || !self.pending() || self.link != Link::Online {
             return;
         }
-        let changes: Vec<KeyChange> = self.edits.iter().map(|(&(layer, row, col), &code)| KeyChange { layer, row, col, code }).collect();
-        if changes.is_empty() {
-            return self.write_macros(cx);
+        if self.edits.values().any(|code| *code == IME_TOGGLE) && to_keyboard(IME_TOGGLE, &self.macros).is_none() {
+            let used: BTreeSet<u16> = self.layers.iter().flatten().flatten().chain(self.edits.values()).copied().collect();
+            if !add_ime_macro(&mut self.macros, |code| used.contains(&code)) {
+                return self.say("「半/全」には空のマクロが1つ必要です。使っていないマクロを空にしてください。", true, cx);
+            }
         }
+        // Macros go first, so that no key plays one that is not there yet.
+        if self.macros_changed() { self.write_macros(cx) } else { self.write_keys(cx) }
+    }
+
+    fn write_keys(&mut self, cx: &mut Context<Self>) {
+        // A key whose macro is gone again by now stays as an edit.
+        let changes: Vec<KeyChange> = self
+            .edits
+            .iter()
+            .filter_map(|(&(layer, row, col), &code)| Some(KeyChange { layer, row, col, code: to_keyboard(code, &self.saved_macros)? }))
+            .collect();
         self.attempt(
             cx,
             move |core| core.write_keys(&changes),
             |this, layers, cx| {
                 this.layers = layers;
                 // Keys changed while the writing ran stay as edits.
-                let layers = &this.layers;
-                this.edits.retain(|(l, r, c), code| on_keyboard(layers, *l, *r, *c) != Some(*code));
+                this.drop_written();
                 this.undo.clear();
                 this.redo.clear();
                 this.keep_draft(cx);
-                if this.macros_changed() {
-                    this.write_macros(cx);
-                } else {
-                    this.say("キーボードに書き込みました", false, cx);
-                }
+                this.say("キーボードに書き込みました", false, cx);
             },
         );
     }
@@ -411,7 +419,11 @@ impl Keyboard {
                     this.macros = got.clone();
                 }
                 this.saved_macros = got;
-                this.say("キーボードに書き込みました", false, cx);
+                if this.edits.is_empty() {
+                    this.say("キーボードに書き込みました", false, cx);
+                } else {
+                    this.write_keys(cx);
+                }
             },
         );
     }
@@ -468,7 +480,7 @@ impl Keyboard {
         let mut step = vec![];
         for (place, code) in list {
             let before = self.edits.get(&id(place)).copied();
-            let after = (Some(code) != on_keyboard(&self.layers, place.0, place.1.row, place.1.col)).then_some(code);
+            let after = (Some(code) != self.on_keyboard(place.0, place.1.row, place.1.col)).then_some(code);
             if before != after {
                 self.put(place, after);
                 step.push(Edit { place, before, after });
@@ -479,6 +491,17 @@ impl Keyboard {
             self.redo.clear();
             self.keep_draft(cx);
         }
+    }
+
+    fn drop_written(&mut self) {
+        let mut edits = std::mem::take(&mut self.edits);
+        edits.retain(|(l, r, c), code| self.on_keyboard(*l, *r, *c) != Some(*code));
+        self.edits = edits;
+    }
+
+    fn on_keyboard(&self, layer: u8, row: u8, col: u8) -> Option<u16> {
+        let code = *self.layers.get(layer as usize)?.get(row as usize)?.get(col as usize)?;
+        Some(from_keyboard(code, &self.saved_macros))
     }
 
     fn put(&mut self, place: Place, code: Option<u16>) {
@@ -495,8 +518,4 @@ impl Keyboard {
         }
         cx.notify();
     }
-}
-
-fn on_keyboard(layers: &[Layer], layer: u8, row: u8, col: u8) -> Option<u16> {
-    layers.get(layer as usize)?.get(row as usize)?.get(col as usize).copied()
 }
