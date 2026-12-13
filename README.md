@@ -61,6 +61,8 @@ pwsh -NoProfile -File scripts/dev.ps1 cargo test --workspace
 
 [MIT](LICENSE)
 
+使っているライブラリなどのライセンス文は、配布用の zip の `THIRD-PARTY-LICENSES.txt` にまとめています。
+
 アプリに含めているフォントは MIT ではなく、SIL Open Font License 1.1 で提供されています。
 
 - [Gen Interface JP](https://github.com/yamatoiizuka/gen-interface-jp)（[ライセンス](app/assets/fonts/GenInterfaceJP-LICENSE.txt)）。収録する文字をラテン文字と JIS X 0208 に絞っています
