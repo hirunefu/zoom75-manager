@@ -6,7 +6,7 @@ use super::{
 };
 use crate::{
     keyboard::{Keyboard, Listen},
-    keycodes::{Code, GROUPS, MOD_BITS, TRANSPARENT, combo, describe, inner, is_basic, layer_tap, mod_tap, search},
+    keycodes::{Code, GROUPS, IME_TOGGLE, MOD_BITS, TRANSPARENT, combo, describe, inner, is_basic, layer_tap, mod_tap, search},
     layout::{KEYS, Spot},
 };
 use gpui::{App, BoxShadow, ClickEvent, Context, Entity, Subscription, Window, div, prelude::*, px};
@@ -79,7 +79,7 @@ impl Keys {
             .when(layer > 0, |el| el.child(button("下のレイヤーと同じ").tight().grow().on_click(to(TRANSPARENT))))
             .child(button("何もしない").tight().grow().on_click(to(0)));
         let side = stack(cx).child(title).child(quick);
-        if !is_basic(base) || base >= 0xE0 {
+        if !is_basic(base) || base >= 0xE0 || code == IME_TOGGLE {
             return side;
         }
         let mods = self.mods;

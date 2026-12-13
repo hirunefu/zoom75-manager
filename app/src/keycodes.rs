@@ -1,6 +1,5 @@
 //! QMK keycodes of VIA protocol 11.
 use std::{collections::HashMap, sync::LazyLock};
-use zoom75::macros::{Macro, Step};
 
 #[derive(Debug, Clone)]
 pub struct Code {
@@ -23,15 +22,8 @@ pub struct Group {
 /// Keycode, cap, name, extra search words.
 type Row = (u16, &'static str, &'static str, &'static str);
 
-/// Switches the Japanese input method. Only the app knows this code: the keyboard gets [`IME_MACRO`] and a key that plays it.
-pub const IME_TOGGLE: u16 = 0xFFFF;
-/// Alt+`, which Windows takes for 半角/全角 on both US and Japanese layouts.
-///
-/// The keyboard's own Alt+` (0x0435) lets go of Alt first, and Chrome was seen to move to its menu button, as it does for Alt alone.
-/// Ctrl pressed before Alt is let go keeps a program from taking it for Alt alone.
-pub const IME_MACRO: [Step; 6] =
-    [Step::Down { code: 0xE2 }, Step::Down { code: 0x35 }, Step::Up { code: 0x35 }, Step::Down { code: 0xE0 }, Step::Up { code: 0xE0 }, Step::Up { code: 0xE2 }];
-const MACRO: u16 = 0x7700;
+/// Alt+`, which switches the Japanese input method on both US and Japanese layouts.
+pub const IME_TOGGLE: u16 = 0x0435;
 pub const TRANSPARENT: u16 = 1;
 
 #[rustfmt::skip]
@@ -127,7 +119,7 @@ pub static GROUPS: LazyLock<Vec<Group>> = LazyLock::new(|| {
         group("文字", false, [plain(4, 'A'..='Z'), plain(0x1E, "1234567890".chars()), rows(&[SYMBOLS])].concat()),
         group("編集と移動", false, rows(&[EDITING, NAVIGATION, MODIFIERS, SYSTEM])),
         Group {
-            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。半/全は、空いているマクロを1つ使います。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
+            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
             ..group("日本語", true, rows(&[JAPANESE]))
         },
         group("Fキー", false, [plain(0x3A, (1..=12).map(|n| format!("F{n}"))), plain(0x68, (13..=24).map(|n| format!("F{n}")))].concat()),
@@ -137,7 +129,7 @@ pub static GROUPS: LazyLock<Vec<Group>> = LazyLock::new(|| {
             true,
             [per_layer(0x5220, "MO", "押している間"), per_layer(0x5260, "TG", "入切"), per_layer(0x5280, "OSL", "次の1打だけ"), per_layer(0x5200, "TO", "へ移動")].concat(),
         ),
-        group("マクロ", true, (0..16).map(|n| code(MACRO + n, format!("M{}", n + 1), format!("マクロ {}", n + 1))).collect()),
+        group("マクロ", true, (0..16).map(|n| code(0x7700 + n, format!("M{}", n + 1), format!("マクロ {}", n + 1))).collect()),
         group("本体とライト", true, rows(&[DEVICE, LIGHTING])),
         group("マウス", true, rows(&[MOUSE])),
         group("テンキー", false, rows(&[NUMPAD])),
@@ -163,26 +155,6 @@ pub fn is_basic(code: u16) -> bool {
 
 /// Every key a macro can press.
 pub static BASIC: LazyLock<Vec<Code>> = LazyLock::new(|| GROUPS.iter().flat_map(|g| &g.codes).filter(|k| is_basic(k.code)).cloned().collect());
-
-/// What a keycode read from a keyboard with these macros does: [`IME_TOGGLE`] for the key that plays [`IME_MACRO`].
-pub fn from_keyboard(code: u16, macros: &[Macro]) -> u16 {
-    let played = code.checked_sub(MACRO).and_then(|n| macros.get(n as usize));
-    if played.is_some_and(|m| *m == IME_MACRO) { IME_TOGGLE } else { code }
-}
-
-/// The keycode to write for `code`, or `None` when no macro switches the input method yet.
-pub fn to_keyboard(code: u16, macros: &[Macro]) -> Option<u16> {
-    if code != IME_TOGGLE {
-        return Some(code);
-    }
-    macros.iter().position(|m| *m == IME_MACRO).map(|n| MACRO + n as u16)
-}
-
-/// Puts [`IME_MACRO`] in the last empty macro that no key plays. False when there is none.
-pub fn add_ime_macro(macros: &mut [Macro], used: impl Fn(u16) -> bool) -> bool {
-    let free = (0..macros.len()).rev().find(|n| macros[*n].is_empty() && !used(MACRO + *n as u16));
-    free.map(|n| macros[n] = IME_MACRO.to_vec()).is_some()
-}
 
 pub const MOD_BITS: [(u16, &str); 4] = [(1, "Ctrl"), (2, "Shift"), (4, "Alt"), (8, "Win")];
 
@@ -274,18 +246,6 @@ mod tests {
         assert_eq!(describe(IME_TOGGLE).cap, "半/全");
         assert_eq!(describe(0x5E00).cap, "0x5E00");
         assert_eq!(inner(layer_tap(2, 4)), 4);
-    }
-
-    #[test]
-    fn the_input_method_key_becomes_a_macro_and_back() {
-        let mut macros = vec![Macro::new(); 16];
-        macros[15] = vec![Step::Tap { code: 4 }];
-        assert_eq!(to_keyboard(IME_TOGGLE, &macros), None);
-        assert!(add_ime_macro(&mut macros, |code| code == 0x770E));
-        assert_eq!(to_keyboard(IME_TOGGLE, &macros), Some(0x770D));
-        assert_eq!(from_keyboard(0x770D, &macros), IME_TOGGLE);
-        assert_eq!((from_keyboard(0x770F, &macros), from_keyboard(0x0435, &macros), to_keyboard(4, &macros)), (0x770F, 0x0435, Some(4)));
-        assert!(!add_ime_macro(&mut macros, |_| true));
     }
 
     #[test]
