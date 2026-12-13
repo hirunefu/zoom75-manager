@@ -39,6 +39,8 @@ pub struct Settings {
     pub ui: serde_json::Value,
     /// Key edits not yet written to the keyboard: layer, row, column, keycode.
     pub draft: Vec<(u8, u8, u8, u16)>,
+    /// Whether the keyboard had a key for switching the input method when last read.
+    pub ime_key: bool,
 }
 
 pub struct Store {

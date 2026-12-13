@@ -2,8 +2,10 @@
 use crate::{
     device::{Device, explain, explain_screen},
     feed::{Feed, FeedConfig},
+    keycodes::IME_TOGGLE,
     sensors::Readings,
     store::{ProfileEntry, Snapshot, Store},
+    system::ime_key,
 };
 use futures::channel::mpsc::UnboundedSender;
 use std::{
@@ -54,6 +56,7 @@ fn read(port: &dyn Port) -> Result<Snapshot, Error> {
 impl Core {
     pub fn open(dir: PathBuf, simulated: bool) -> std::io::Result<Self> {
         let store = Store::open(dir)?;
+        ime_key(store.settings().ime_key);
         Ok(Self {
             device: Device::new(simulated),
             feed: Feed::new(store.settings().feed),
@@ -68,7 +71,18 @@ impl Core {
     }
 
     pub fn snapshot(&self) -> Reply<Snapshot> {
-        self.device.with(read).map_err(explain)
+        let got = self.device.with(read).map_err(explain)?;
+        self.look_for_ime_key(&got.layers);
+        Ok(got)
+    }
+
+    /// The app takes F24 from other programs only while the keyboard has a key for it.
+    fn look_for_ime_key(&self, layers: &[Layer]) {
+        let on = layers.iter().flatten().flatten().any(|code| *code == IME_TOGGLE);
+        ime_key(on);
+        if self.store.settings().ime_key != on && let Err(e) = self.store.update(|s| s.ime_key = on) {
+            eprintln!("settings: {e}");
+        }
     }
 
     pub fn write_keys(&self, changes: &[KeyChange]) -> Reply<Vec<Layer>> {
@@ -88,6 +102,7 @@ impl Core {
                 via::read_keymap(port)
             })
             .map_err(explain)?;
+        self.look_for_ime_key(&after);
         match changes.iter().filter(|c| after[c.layer as usize][c.row as usize][c.col as usize] != c.code).count() {
             0 => Ok(after),
             n => Err(format!("{n}個のキーが書き込まれませんでした。")),

@@ -22,8 +22,10 @@ pub struct Group {
 /// Keycode, cap, name, extra search words.
 type Row = (u16, &'static str, &'static str, &'static str);
 
-/// Alt+`, which switches the Japanese input method on both US and Japanese layouts.
-pub const IME_TOGGLE: u16 = 0x0435;
+/// F24, which the app turns into 半角/全角 ([`crate::system::ime_key`]).
+///
+/// The keyboard itself could only send Alt+`, and its Alt moves Chrome to the menu button.
+pub const IME_TOGGLE: u16 = 0x73;
 pub const TRANSPARENT: u16 = 1;
 
 #[rustfmt::skip]
@@ -54,7 +56,7 @@ const SYSTEM: &[Row] = &[
 ];
 #[rustfmt::skip]
 const JAPANESE: &[Row] = &[
-    (0x90, "IME入", "日本語入力オン", "かな lang1 ime on"), (0x91, "IME切", "日本語入力オフ", "英数 lang2 ime off"), (IME_TOGGLE, "半/全", "日本語入力の切り替え", "半角/全角 alt+` ime"),
+    (0x90, "IME入", "日本語入力オン", "かな lang1 ime on"), (0x91, "IME切", "日本語入力オフ", "英数 lang2 ime off"), (IME_TOGGLE, "半/全", "日本語入力の切り替え", "半角/全角 f24 ime"),
     (0x8a, "変換", "変換", ""), (0x8b, "無変換", "無変換", ""), (0x88, "かな", "カタカナひらがな", ""), (0x87, "ろ", "ろ", ""), (0x89, "¥", "円記号", ""),
 ];
 #[rustfmt::skip]
@@ -119,10 +121,10 @@ pub static GROUPS: LazyLock<Vec<Group>> = LazyLock::new(|| {
         group("文字", false, [plain(4, 'A'..='Z'), plain(0x1E, "1234567890".chars()), rows(&[SYMBOLS])].concat()),
         group("編集と移動", false, rows(&[EDITING, NAVIGATION, MODIFIERS, SYSTEM])),
         Group {
-            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。半/全はAltを使うので、Chromeなどでメニューが選ばれることがあります。そのときはIME入とIME切を使ってください。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
+            note: Some("IME入、IME切、半/全は、英語配列のWindowsでも使えます。半/全は、このアプリがタスクトレイで動いている間だけ働きます（キーボードはF24を送ります）。ほかのキーは、Windowsのキーボードの種類が日本語（106/109キー）のときだけ働きます。"),
             ..group("日本語", true, rows(&[JAPANESE]))
         },
-        group("Fキー", false, [plain(0x3A, (1..=12).map(|n| format!("F{n}"))), plain(0x68, (13..=24).map(|n| format!("F{n}")))].concat()),
+        group("Fキー", false, [plain(0x3A, (1..=12).map(|n| format!("F{n}"))), plain(0x68, (13..=23).map(|n| format!("F{n}")))].concat()),
         group("メディア", true, rows(&[MEDIA, APPS])),
         group(
             "レイヤー",

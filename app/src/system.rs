@@ -1,11 +1,19 @@
 //! The parts of Windows the app needs beyond its window: one running copy, start at sign-in, and physical key positions.
 use futures::channel::mpsc::UnboundedSender;
-use std::cell::{Cell, RefCell};
+use std::{
+    cell::{Cell, RefCell},
+    sync::{Mutex, PoisonError, mpsc},
+};
 use windows::{
     Win32::{
         Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, LRESULT, WPARAM},
         System::Threading::{CreateEventW, GetCurrentProcess, GetCurrentThreadId, INFINITE, SetEvent, SetProcessWorkingSetSize, WaitForSingleObject},
-        UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow, CallNextHookEx, HC_ACTION, SetWindowsHookExW, WH_KEYBOARD},
+        UI::{
+            Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, MOD_NOREPEAT, RegisterHotKey, SendInput, VK_F24, VK_KANJI},
+            WindowsAndMessaging::{
+                ASFW_ANY, AllowSetForegroundWindow, CallNextHookEx, GetMessageW, HC_ACTION, MSG, PostThreadMessageW, SetWindowsHookExW, WH_KEYBOARD, WM_HOTKEY, WM_QUIT,
+            },
+        },
     },
     core::w,
 };
@@ -58,6 +66,37 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
         Ok(())
     };
     change().map_err(|e| format!("自動起動を変えられません。（{e}）"))
+}
+
+/// The thread that waits for F24, while there is one.
+static IME_KEY: Mutex<Option<u32>> = Mutex::new(None);
+
+/// While on, F24 works as 半角/全角 in every program: it switches the Japanese input method.
+pub fn ime_key(on: bool) {
+    let mut waiting = IME_KEY.lock().unwrap_or_else(PoisonError::into_inner);
+    if on == waiting.is_some() {
+        return;
+    }
+    if let Some(thread) = waiting.take() {
+        let _ = unsafe { PostThreadMessageW(thread, WM_QUIT, WPARAM(0), LPARAM(0)) };
+        return;
+    }
+    let (ready, started) = mpsc::channel();
+    std::thread::spawn(move || unsafe {
+        if let Err(e) = RegisterHotKey(None, 1, MOD_NOREPEAT, VK_F24.0.into()) {
+            eprintln!("F24: {e}");
+            return;
+        }
+        let _ = ready.send(GetCurrentThreadId());
+        let mut message = MSG::default();
+        while GetMessageW(&mut message, None, 0, 0).0 > 0 {
+            if message.message == WM_HOTKEY {
+                let key = |flags| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: VK_KANJI, dwFlags: flags, ..Default::default() } } };
+                SendInput(&[key(Default::default()), key(KEYEVENTF_KEYUP)], size_of::<INPUT>() as i32);
+            }
+        }
+    });
+    *waiting = started.recv().ok();
 }
 
 /// A key on the keyboard by its position, as a USB HID usage, whatever layout or input method Windows uses.
